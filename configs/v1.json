@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "run_dir": "../outputs/v1",
+  "fp16_draft": "../models/llama-2-7b-chat",
+  "source_quantized": null,
+  "quantization": {
+    "method": "opqspec",
+    "bits": 3.0,
+    "head_bits": 6,
+    "measurement_rows": 16,
+    "opq_weights": [0.6, 0.1, 0.3],
+    "opq_alpha": 1.5,
+    "opq_temperature": 10.0
+  },
+  "calibration": {
+    "text_source": "../data/wikitext-2-train.txt",
+    "rows": 144,
+    "val_rows": 16,
+    "length": 2048,
+    "seed": 1234
+  }
+}

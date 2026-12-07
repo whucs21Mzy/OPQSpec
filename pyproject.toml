@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opqspec"
+version = "2.0.0"
+description = "Outlier-preserved quantization for speculative decoding"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  {name = "Ziyang Ma"},
+  {name = "Zihong Zhang"},
+  {name = "Zuchao Li"},
+  {name = "Baoyuan Qi"},
+]
+dependencies = [
+  "torch==2.4.0",
+  "transformers==4.41.0",
+  "accelerate==1.12.0",
+  "safetensors>=0.4.3,<0.6",
+  "numpy>=1.24,<2",
+  "sentencepiece>=0.2,<0.3",
+]
+
+[project.urls]
+Repository = "https://github.com/whucs21Mzy/OPQSpec"
+
+[project.optional-dependencies]
+data = ["datasets>=2.19,<3"]
+bench = ["fschat==0.2.36"]
+exl2 = ["exllamav2 @ git+https://github.com/turboderp-org/exllamav2.git@da07facd10b5c7f35b03664c41a3090c9f093de5"]
+
+[project.scripts]
+opqspec = "opqspec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.data-files]
+"share/opqspec/licenses" = ["licenses/ExLlamaV2.txt"]

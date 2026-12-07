@@ -1,0 +1,20 @@
+{
+  "version": "v2",
+  "run_dir": "../outputs/v2",
+  "fp16_draft": "../models/llama-2-7b-chat",
+  "source_quantized": "../outputs/v1/model",
+  "calibration": {
+    "file": "../outputs/v1/calibration.safetensors",
+    "rows": 144,
+    "val_rows": 16,
+    "length": 2048,
+    "seed": 1234,
+    "topk": 32,
+    "epochs": 2,
+    "lr": 0.001,
+    "eval_every": 32,
+    "scale_bound": 1.25,
+    "reg": 0.0001,
+    "clip": 1.0
+  }
+}

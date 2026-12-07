@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using this code."
+title: "Outlier-Preserved Quantization for Speculative Decoding"
+type: software
+version: 2.0.0
+repository-code: "https://github.com/whucs21Mzy/OPQSpec"
+authors:
+  - family-names: Ma
+    given-names: Ziyang
+  - family-names: Zhang
+    given-names: Zihong
+  - family-names: Li
+    given-names: Zuchao
+  - family-names: Qi
+    given-names: Baoyuan

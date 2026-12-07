@@ -1,0 +1,22 @@
+{
+  "draft": "../outputs/v1/model",
+  "target": "../models/llama-2-13b-chat",
+  "questions": "../data/mt_bench.jsonl",
+  "calibration": "../outputs/v1/calibration.safetensors",
+  "window_profile": null,
+  "output_dir": "../outputs/benchmark-v1",
+  "method": "pv",
+  "conversation_template": "llama-2-chat",
+  "target_layers": [20, 20],
+  "draft_memory_gib": 20,
+  "gamma": 19,
+  "PV": 3,
+  "max_new_tokens": 256,
+  "max_seq_len": 4096,
+  "warmup_tokens": 16,
+  "question_limit": 0,
+  "profile_rows": 8,
+  "profile_prompt_tokens": 128,
+  "profile_cycles": 20,
+  "seed": 1234
+}
