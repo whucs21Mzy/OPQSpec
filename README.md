@@ -2,6 +2,12 @@
 
 Code for **Outlier-Preserved Quantization for Speculative Decoding**, AAAI 2027.
 
+OPQSpec quantizes draft models for speculative decoding, balancing token acceptance with execution cost. Activation-weighted reconstruction, cosine similarity, and feature KL guide mixed-precision allocation against the full-precision draft. During inference, pre-verification overlaps low-bit drafting with target verification.
+
+![OPQSpec framework: mixed-precision draft quantization and parallel pre-verification](docs/assets/overview.png)
+
+*Overview of OPQSpec: acceptance-oriented draft quantization and parallel verification.*
+
 | Version | Draft preparation | Inference format |
 |---|---|---|
 | v1 | Outlier, cosine, and channel-KL scoring for mixed-precision allocation | EXL2 |
