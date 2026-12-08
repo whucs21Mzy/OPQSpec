@@ -8,6 +8,8 @@ OPQSpec quantizes draft models for speculative decoding, balancing token accepta
 
 *Overview of OPQSpec: acceptance-oriented draft quantization and parallel verification.*
 
+[Supplementary material (PDF)](docs/OPQSpec-supplement.pdf) provides experiment protocols, additional quantization analyses, learned-draft results, and verification algorithms.
+
 | Version | Draft preparation | Inference format |
 |---|---|---|
 | v1 | Outlier, cosine, and channel-KL scoring for mixed-precision allocation | EXL2 |
