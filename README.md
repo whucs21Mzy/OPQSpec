@@ -8,7 +8,7 @@
 
 Ziyang Ma · Zihong Zhang · Zuchao Li · Baoyuan Qi
 
-[Paper (PDF)](docs/OPQSpec-arXiv.pdf) · [Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Citation](#citation)
+[Paper (PDF)](docs/OPQSpec-arXiv.pdf) · [Models](#pretrained-drafts) · [Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Citation](#citation)
 
 </div>
 
@@ -33,6 +33,26 @@ The main paper's 3bpw Llama-2-7B → FP16-70B comparison shows the gains from dr
 | OPQSpec | Pre-verification, M=4 | 6.47 | **3.76×** |
 
 These are three-task means over MT-Bench, GSM8K, and HumanEval. The two OPQSpec rows share draft weights; the target remains FP16.
+
+## Pretrained drafts
+
+Download the evaluated Llama-2-7B-chat checkpoints in native EXL2 format:
+
+| Draft | Body budget / head | MAT with PEARL | Download |
+|---|---|---:|---|
+| EXL2 (MSE control) | 3 bpw / 6-bit option | 4.784 | [Hugging Face](https://huggingface.co/zyMaViewer/Llama-2-7b-chat-EXL2-3bpw) |
+| **OPQSpec+PQD** | 3 bpw / 6-bit option | **5.105** | [Hugging Face](https://huggingface.co/zyMaViewer/Llama-2-7b-chat-OPQSpec-PQD-3bpw) |
+
+This checkpoint comparison uses an FP16 Llama-2-70B-chat target, 80 MT-Bench first turns, a 19-token proposal window, and a 1,024-token output cap. OPQSpec+PQD improves MAT by **6.7%** under the same PEARL schedule. Each download includes the tokenizer, configuration, model card, and evaluation summary.
+
+```sh
+hf download zyMaViewer/Llama-2-7b-chat-EXL2-3bpw \
+  --local-dir models/Llama-2-7b-chat-EXL2-3bpw
+hf download zyMaViewer/Llama-2-7b-chat-OPQSpec-PQD-3bpw \
+  --local-dir models/Llama-2-7b-chat-OPQSpec-PQD-3bpw
+```
+
+To benchmark a downloaded draft directly, follow the [pretrained-checkpoint recipe](docs/reproduction.md#downloaded-drafts). The checkpoints are distributed under the Llama 2 Community License.
 
 ## Quick start
 
