@@ -72,6 +72,33 @@ Run the commands in the [README](../README.md#3-prepare-a-draft). The workflows 
 
 The run directory contains the resolved `config.json`, calibration blocks and metadata, stage logs, quantization measurements, and exported model. v2 also records its teacher cache, training reports, and native export checks.
 
+## Downloaded drafts
+
+The [pretrained drafts](../README.md#pretrained-drafts) can be benchmarked directly. After downloading a checkpoint and providing the FP16 target and MT-Bench questions, create a benchmark configuration:
+
+```sh
+python - <<'PYCONFIG'
+import json
+from pathlib import Path
+
+config = json.loads(Path("configs/benchmark.json").read_text())
+config.update(
+    draft="../models/Llama-2-7b-chat-OPQSpec-PQD-3bpw",
+    output_dir="../outputs/benchmark-pretrained-opqspec",
+    window_profile=None,
+    PV=3,
+)
+Path("configs/benchmark-pretrained.json").write_text(json.dumps(config, indent=2) + "\n")
+PYCONFIG
+
+CUDA_VISIBLE_DEVICES=0,1,2 torchrun --standalone --nproc_per_node=2 \
+  -m opqspec benchmark --config configs/benchmark-pretrained.json
+```
+
+This uses the default FP16-13B target and fixed PV=3. For the EXL2 control, use its downloaded directory and a separate `output_dir`, keeping the remaining settings fixed. Window profiling additionally uses the prepared calibration blocks described below.
+
+Model cards report a separate 70B-target MT-Bench evaluation and provide `evaluation.json` with the underlying aggregate counts and timing protocol. Their `quantization_info.json` records actual storage and weight checksums.
+
 ## Window profiling
 
 Profiling uses held-out WikiText-2 calibration rows. The default selects eight rows and sets
