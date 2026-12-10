@@ -1,74 +1,148 @@
+<div align="center">
+
 # OPQSpec
 
-Code for **Outlier-Preserved Quantization for Speculative Decoding**, AAAI 2027.
+### Outlier-Preserved Quantization for Speculative Decoding
 
-OPQSpec quantizes draft models for speculative decoding, balancing token acceptance with execution cost. Activation-weighted reconstruction, cosine similarity, and feature KL guide mixed-precision allocation against the full-precision draft. During inference, pre-verification overlaps low-bit drafting with target verification.
+**AAAI 2027 · Main Track**
+
+Ziyang Ma · Zihong Zhang · Zuchao Li · Baoyuan Qi
+
+[Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Technical details (PDF)](docs/OPQSpec-supplement.pdf) · [Citation](#citation)
+
+</div>
+
+OPQSpec compresses draft models for speculative decoding, balancing **token acceptance** with **draft execution cost**. It scores mixed-precision candidates against the full-precision draft and overlaps low-bit drafting with target verification.
+
+- **Acceptance-oriented quantization.** Activation-weighted reconstruction, cosine similarity, and feature KL guide precision allocation across attention and MLP sublayers.
+- **Parallel pre-verification.** A window profiled on calibration data lets the target begin verification while the draft generates the remaining proposals.
+- **Post-quantization scale calibration.** Optional FP-draft distillation updates stored group scales and folds the learned factors into the EXL2 weights.
 
 ![OPQSpec framework: mixed-precision draft quantization and parallel pre-verification](docs/assets/overview.png)
 
-*Overview of OPQSpec: acceptance-oriented draft quantization and parallel verification.*
+## Results
 
-[Supplementary material (PDF)](docs/OPQSpec-supplement.pdf) provides experiment protocols, additional quantization analyses, learned-draft results, and verification algorithms.
+OPQSpec achieves up to **6.06× end-to-end speedup** over autoregressive target decoding across Llama-2, CodeLlama, and Vicuna model pairs.
 
-| Version | Draft preparation | Inference format |
+The main paper's 3bpw Llama-2-7B → FP16-70B comparison shows the gains from draft quantization and pre-verification:
+
+| Draft | Verification | Mean accepted tokens ↑ | Speedup over AR ↑ |
+|---|---|---:|---:|
+| EXL2 | PEARL | 5.76 | 3.10× |
+| OPQSpec | PEARL | **6.48** | 3.45× |
+| OPQSpec | Pre-verification, M=4 | 6.47 | **3.76×** |
+
+These are three-task means over MT-Bench, GSM8K, and HumanEval. The two OPQSpec rows share draft weights; the target remains FP16.
+
+## Quick start
+
+The supplied configurations run an **EXL2 Llama-2-7B-chat draft with an FP16 Llama-2-13B-chat target**. Choose the draft preparation workflow below:
+
+| Configuration | Preparation | Exported draft |
 |---|---|---|
-| v1 | Outlier, cosine, and channel-KL scoring for mixed-precision allocation | EXL2 |
-| v2 | v1 followed by FP-draft alignment of stored group scales | EXL2 |
+| [v1](configs/v1.json) | Mixed-precision OPQSpec quantization | `outputs/v1/model` |
+| [v2](configs/v2.json) | Reuse v1, then apply scale calibration (PQD) | `outputs/v2/aligned_model` |
 
-Both versions use the same decoder. The target remains in FP16. v2 exports its calibrated scales into the existing EXL2 tensors.
+### 1. Install
 
-## Installation
-
-Python 3.10, a CUDA toolkit compatible with PyTorch, and an NVIDIA GPU are required for quantization and inference.
+Use Linux, Python 3.10, an NVIDIA GPU, and a CUDA/C++ toolchain compatible with PyTorch. Draft preparation uses one GPU; v2 also loads the FP16 draft teacher on that GPU. The default decoding benchmark uses three GPUs.
 
 ```sh
 git clone https://github.com/whucs21Mzy/OPQSpec.git
 cd OPQSpec
 python -m venv .venv
 . .venv/bin/activate
-pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu121
-pip install -e '.[data,bench]'
-pip install ninja
-pip install --no-build-isolation 'exllamav2 @ git+https://github.com/turboderp-org/exllamav2.git@da07facd10b5c7f35b03664c41a3090c9f093de5'
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install torch==2.4.0 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install ninja
+python -m pip install -e '.[data,bench]'
+python -m pip install --no-build-isolation 'exllamav2 @ git+https://github.com/turboderp-org/exllamav2.git@da07facd10b5c7f35b03664c41a3090c9f093de5'
 ```
 
-ExLlamaV2 supplies quantization kernels and packed-weight inference. OPQSpec supplies the candidate score, shared allocation settings, alignment, and verification window.
+ExLlamaV2 provides quantization kernels and packed-weight inference. OPQSpec provides candidate scoring, allocation, scale calibration, and the verification pipeline.
 
-## Prepare the drafts
+### 2. Prepare models and data
 
-Set the model and calibration paths in `configs/v1.json`. Paths are relative to the configuration file. Calibration accepts a text file, a table with a `text` column, or token IDs in safetensors format.
+Place the Hugging Face model directories, including their tokenizers, and the data at the paths below, or edit the corresponding JSON configurations:
+
+```text
+models/
+  llama-2-7b-chat/
+  llama-2-13b-chat/
+data/
+  wikitext-2-train.txt
+  mt_bench.jsonl
+```
+
+Paths in each configuration are relative to that configuration file. Update `fp16_draft` in both draft configurations when using a different model path. The calibration split contains **128 training + 16 validation blocks**, each with 2,048 tokens.
+
+See [data preparation](docs/reproduction.md#models-and-data) for download commands and supported calibration formats.
+
+### 3. Prepare a draft
 
 ```sh
+# Inspect the workflow, then quantize the draft.
 opqspec plan --config configs/v1.json
 CUDA_VISIBLE_DEVICES=0 opqspec run --config configs/v1.json
+
+# Optional: calibrate the v1 scales against the FP draft.
+opqspec plan --config configs/v2.json
 CUDA_VISIBLE_DEVICES=0 opqspec run --config configs/v2.json
+
+# Inspect the packed v1 model's storage.
+opqspec inspect outputs/v1/model
 ```
 
-v1 writes `outputs/v1/model`. v2 reuses those weights and calibration blocks, then writes `outputs/v2/aligned_model`. The default split contains 128 training blocks and 16 validation blocks of 2,048 tokens. Alignment uses the full-precision draft as teacher.
+v1 runs `prepare → quantize`. v2 reuses v1's weights and calibration blocks, then runs `prepare → teacher → align → verify`. Each run saves its resolved configuration and stage logs; completed stages can be resumed after their outputs are checked.
 
-Individual stages are available through `--stage prepare`, `quantize`, `teacher`, `align`, and `verify`. Completed stages are reused after checking their output hashes. Logs and the resolved configuration are saved in each run directory.
+### 4. Profile the window and benchmark
 
-Set `quantization.method` to `exl2` in a separate v1 configuration for the MSE control. It uses the same candidate pool, allocation search, calibration tokens, and bit budget.
+The default [benchmark configuration](configs/benchmark.json) uses **two processes across three GPUs**:
 
-## Profile and benchmark
+| Process | Role | Logical GPUs |
+|---|---|---|
+| Rank 0 | EXL2 draft | 0 |
+| Rank 1 | FP16 target, split into 20 + 20 decoder layers | 1, 2 |
 
-`configs/benchmark.json` assigns the draft to logical GPU 0 and the FP16 target to logical GPUs 1 and 2. `target_layers` gives the number of decoder layers on each target GPU.
+First profile the pre-verification window on WikiText-2 calibration blocks:
 
 ```sh
 CUDA_VISIBLE_DEVICES=0,1,2 torchrun --standalone --nproc_per_node=2 \
   -m opqspec profile --config configs/benchmark.json
 ```
 
-Set `window_profile` to the generated `window.json`, then run:
+This writes `outputs/benchmark-v1/window.json`. Set the following field in `configs/benchmark.json`:
+
+```json
+"window_profile": "../outputs/benchmark-v1/window.json"
+```
+
+Then evaluate MT-Bench first turns:
 
 ```sh
 CUDA_VISIBLE_DEVICES=0,1,2 torchrun --standalone --nproc_per_node=2 \
   -m opqspec benchmark --config configs/benchmark.json
 ```
 
-The benchmark uses MT-Bench first turns, batch size 1, greedy decoding, and a fixed output length. Timing includes prefill and verification. Each invocation saves a new `run_*.json` with output token IDs, MAT, throughput, target calls, and GPU allocation. Use `method: "pearl"` for PV=1 or `method: "ar"` for target autoregression. For v2, change `draft` and `output_dir` while keeping the remaining settings fixed.
+Each invocation writes a new `outputs/benchmark-v1/run_*.json`. The default protocol uses batch size 1, greedy decoding, and 256 output tokens per question. Timing includes prefill, drafting, verification, and communication; model loading and warmup are outside the timed region.
 
-See [method details](docs/method.md) and [reproduction settings](docs/reproduction.md).
+| Report field | Meaning |
+|---|---|
+| `summary.MAT` | Accepted draft proposals per completed logical cycle; excludes corrective and bonus target tokens |
+| `summary.tokens_per_second` | Total emitted tokens divided by total wall time |
+| `summary.target_calls` | Target forward calls during measured generation |
+| `questions[].output_ids` | Generated token IDs for each question |
+
+For v2, use a separate benchmark configuration and profile its window with the aligned draft. The [comparison recipes](docs/reproduction.md#controlled-comparisons) cover EXL2, v1/v2, PEARL, pre-verification, and AR.
+
+## Documentation
+
+| Resource | Contents |
+|---|---|
+| [Method](docs/method.md) | Candidate scores, allocation, PQD, and ordered verification |
+| [Reproduction guide](docs/reproduction.md) | Data preparation, configuration fields, comparison recipes, and timing protocol |
+| [Technical details (PDF)](docs/OPQSpec-supplement.pdf) | Additional analyses, experiment protocols, and learned-draft studies |
+| [Third-party credits](THIRD_PARTY.md) | ExLlamaV2, PEARL, FastChat, and their licenses |
 
 ## Tests
 
@@ -76,9 +150,9 @@ See [method details](docs/method.md) and [reproduction settings](docs/reproducti
 python -m unittest discover -s tests -v
 ```
 
-Tests cover score computation, scale gradients, frozen integer tensors, calibration splits, version routing, and ordered commitment with cache rollback. The `verify` stage checks aligned exports through the native CUDA backend.
+Tests cover scoring, scale gradients, frozen integer tensors, calibration splits, workflow routing, and ordered commitment with cache rollback. The v2 `verify` stage also reloads the exported draft through the native CUDA backend.
 
-## Citation and credits
+## Citation
 
 ```bibtex
 @inproceedings{ma2027opqspec,
@@ -89,4 +163,6 @@ Tests cover score computation, scale gradients, frozen integer tensors, calibrat
 }
 ```
 
-The implementation builds on ExLlamaV2 and PEARL. See [third-party credits](THIRD_PARTY.md).
+## Acknowledgments
+
+OPQSpec builds on [ExLlamaV2](https://github.com/turboderp-org/exllamav2) and [PEARL](https://github.com/smart-lty/ParallelSpeculativeDecoding), with conversation templates and MT-Bench from [FastChat](https://github.com/lm-sys/FastChat). See [third-party credits](THIRD_PARTY.md).
