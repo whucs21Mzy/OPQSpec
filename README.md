@@ -8,11 +8,11 @@
 
 Ziyang Ma · Zihong Zhang · Zuchao Li · Baoyuan Qi
 
-[Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Technical details (PDF)](docs/OPQSpec-supplement.pdf) · [Citation](#citation)
+[Paper (PDF)](docs/OPQSpec-arXiv.pdf) · [Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Citation](#citation)
 
 </div>
 
-OPQSpec compresses draft models for speculative decoding, balancing **token acceptance** with **draft execution cost**. It scores mixed-precision candidates against the full-precision draft and overlaps low-bit drafting with target verification.
+OPQSpec is a post-training quantization (PTQ) framework for large language model (LLM) drafts in speculative decoding. It balances **token acceptance** with **draft execution cost** through mixed-precision quantization and parallel pre-verification.
 
 - **Acceptance-oriented quantization.** Activation-weighted reconstruction, cosine similarity, and feature KL guide precision allocation across attention and MLP sublayers.
 - **Parallel pre-verification.** A window profiled on calibration data lets the target begin verification while the draft generates the remaining proposals.
@@ -141,7 +141,7 @@ For v2, use a separate benchmark configuration and profile its window with the a
 |---|---|
 | [Method](docs/method.md) | Candidate scores, allocation, PQD, and ordered verification |
 | [Reproduction guide](docs/reproduction.md) | Data preparation, configuration fields, comparison recipes, and timing protocol |
-| [Technical details (PDF)](docs/OPQSpec-supplement.pdf) | Additional analyses, experiment protocols, and learned-draft studies |
+| [Extended paper (PDF)](docs/OPQSpec-arXiv.pdf) | Full manuscript and appendices, including quantization analyses, verification algorithms, and learned-draft experiments |
 | [Third-party credits](THIRD_PARTY.md) | ExLlamaV2, PEARL, FastChat, and their licenses |
 
 ## Tests

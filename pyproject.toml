@@ -6,6 +6,17 @@ build-backend = "setuptools.build_meta"
 name = "opqspec"
 version = "2.0.0"
 description = "Outlier-preserved quantization for speculative decoding"
+keywords = [
+  "speculative-decoding",
+  "large-language-models",
+  "post-training-quantization",
+  "mixed-precision",
+  "model-compression",
+  "exl2",
+  "scale-calibration",
+  "knowledge-distillation",
+  "aaai2027",
+]
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -25,6 +36,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/whucs21Mzy/OPQSpec"
+Documentation = "https://github.com/whucs21Mzy/OPQSpec/blob/main/docs/reproduction.md"
+Paper = "https://github.com/whucs21Mzy/OPQSpec/blob/main/docs/OPQSpec-arXiv.pdf"
 
 [project.optional-dependencies]
 data = ["datasets>=2.19,<3"]
