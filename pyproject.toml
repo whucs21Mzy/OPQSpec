@@ -37,7 +37,7 @@ dependencies = [
 [project.urls]
 Repository = "https://github.com/whucs21Mzy/OPQSpec"
 Documentation = "https://github.com/whucs21Mzy/OPQSpec/blob/main/docs/reproduction.md"
-Paper = "https://github.com/whucs21Mzy/OPQSpec/blob/main/docs/OPQSpec-arXiv.pdf"
+Paper = "https://arxiv.org/abs/2612.16478"
 
 [project.optional-dependencies]
 data = ["datasets>=2.19,<3"]
