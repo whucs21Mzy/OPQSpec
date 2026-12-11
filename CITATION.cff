@@ -4,6 +4,7 @@ title: "Outlier-Preserved Quantization for Speculative Decoding"
 type: software
 version: 2.0.0
 repository-code: "https://github.com/whucs21Mzy/OPQSpec"
+url: "https://arxiv.org/abs/2612.16478"
 abstract: >-
   OPQSpec is an acceptance-oriented post-training quantization framework for
   large language model drafts in speculative decoding. It combines
@@ -28,3 +29,21 @@ authors:
     given-names: Zuchao
   - family-names: Qi
     given-names: Baoyuan
+preferred-citation:
+  type: conference-paper
+  title: "Outlier-Preserved Quantization for Speculative Decoding"
+  authors:
+    - family-names: Ma
+      given-names: Ziyang
+    - family-names: Zhang
+      given-names: Zihong
+    - family-names: Li
+      given-names: Zuchao
+    - family-names: Qi
+      given-names: Baoyuan
+  collection-title: "Proceedings of the AAAI Conference on Artificial Intelligence"
+  year: 2027
+  url: "https://arxiv.org/abs/2612.16478"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.16478"
