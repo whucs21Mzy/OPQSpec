@@ -8,7 +8,7 @@
 
 Ziyang Ma · Zihong Zhang · Zuchao Li · Baoyuan Qi
 
-[Paper (PDF)](docs/OPQSpec-arXiv.pdf) · [Models](#pretrained-drafts) · [Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Citation](#citation)
+[arXiv](https://arxiv.org/abs/2612.16478) · [PDF](https://arxiv.org/pdf/2612.16478) · [Models](#pretrained-drafts) · [Results](#results) · [Quick start](#quick-start) · [Reproduction guide](docs/reproduction.md) · [Citation](#citation)
 
 </div>
 
@@ -161,7 +161,7 @@ For v2, use a separate benchmark configuration and profile its window with the a
 |---|---|
 | [Method](docs/method.md) | Candidate scores, allocation, PQD, and ordered verification |
 | [Reproduction guide](docs/reproduction.md) | Data preparation, configuration fields, comparison recipes, and timing protocol |
-| [Extended paper (PDF)](docs/OPQSpec-arXiv.pdf) | Full manuscript and appendices, including quantization analyses, verification algorithms, and learned-draft experiments |
+| [Paper on arXiv](https://arxiv.org/abs/2612.16478) | Full manuscript and appendices, including quantization analyses, verification algorithms, and learned-draft experiments |
 | [Third-party credits](THIRD_PARTY.md) | ExLlamaV2, PEARL, FastChat, and their licenses |
 
 ## Tests
@@ -179,7 +179,11 @@ Tests cover scoring, scale gradients, frozen integer tensors, calibration splits
   title={Outlier-Preserved Quantization for Speculative Decoding},
   author={Ma, Ziyang and Zhang, Zihong and Li, Zuchao and Qi, Baoyuan},
   booktitle={Proceedings of the AAAI Conference on Artificial Intelligence},
-  year={2027}
+  year={2027},
+  eprint={2612.16478},
+  archivePrefix={arXiv},
+  primaryClass={cs.CL},
+  url={https://arxiv.org/abs/2612.16478}
 }
 ```
 
